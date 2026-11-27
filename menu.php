@@ -6,7 +6,7 @@ $meja = (int) ($_GET["meja"] ?? 0);
 if ($meja < 1 || $meja > 10) {
     exit("Nomor meja tidak valid. Silakan scan QR di meja Anda.");
 }
-$data = mysqli_query($koneksi, "SELECT * FROM menu ORDER BY kategori DESC, nama");
+$data = mysqli_query($koneksi, "SELECT * FROM menu WHERE aktif = 1 ORDER BY kategori DESC, nama");
 ?>
 <!DOCTYPE html>
 <html lang="id">
