@@ -1,2 +1,12 @@
 <?php
-$koneksi = mysqli_connect("localhost", "root", "", "cafe");
+$host = "localhost";
+$user = "root";
+$pass = "";
+$db   = "cafe";
+
+$koneksi = mysqli_connect($host, $user, $pass, $db);
+
+if (!$koneksi) {
+    die("Koneksi gagal: " . mysqli_connect_error());
+}
+?>
