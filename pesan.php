@@ -1,6 +1,7 @@
 <?php
 session_start();
 require "koneksi.php";
+require "fungsi.php";
 
 $meja = (int) ($_POST["meja"] ?? 0);
 $jumlah = $_POST["jumlah"] ?? [];
@@ -9,10 +10,14 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST" || $meja < 1 || $meja > 10 || !is_arra
     exit("Pesanan tidak valid.");
 }
 
-// Kumpulkan item yang dipesan
+$nama = mb_substr(trim((string) ($_POST["nama"] ?? "")), 0, 50);
+$catatan = mb_substr(trim((string) ($_POST["catatan"] ?? "")), 0, 200);
+$pembayaran = ($_POST["pembayaran"] ?? "") === "QRIS" ? "QRIS" : "Tunai";
+
+// Kumpulkan item yang dipesan, harga selalu diambil dari database
 $items = [];
-$total = 0;
-$cari = mysqli_prepare($koneksi, "SELECT nama, harga FROM menu WHERE id = ? AND aktif = 1");
+$subtotal = 0;
+$cari = mysqli_prepare($koneksi, "SELECT harga FROM menu WHERE id = ? AND aktif = 1");
 
 foreach ($jumlah as $menu_id => $qty) {
     $menu_id = (int) $menu_id;
@@ -24,19 +29,23 @@ foreach ($jumlah as $menu_id => $qty) {
     $menu = mysqli_fetch_assoc(mysqli_stmt_get_result($cari));
     if (!$menu) continue;
 
-    $items[] = ["id" => $menu_id, "nama" => $menu["nama"], "qty" => $qty, "harga" => (int) $menu["harga"]];
-    $total += $qty * $menu["harga"];
+    $items[] = ["id" => $menu_id, "qty" => $qty, "harga" => (int) $menu["harga"]];
+    $subtotal += $qty * $menu["harga"];
 }
 
 if (!$items) {
     exit("Belum ada menu yang dipilih.");
 }
 
+$pajak = (int) round($subtotal * PAJAK_PERSEN / 100);
+$total = $subtotal + $pajak;
+
 // Simpan pesanan dan rinciannya sekaligus
 mysqli_begin_transaction($koneksi);
 try {
-    $p = mysqli_prepare($koneksi, "INSERT INTO pesanan (meja, total) VALUES (?, ?)");
-    mysqli_stmt_bind_param($p, "ii", $meja, $total);
+    $p = mysqli_prepare($koneksi,
+        "INSERT INTO pesanan (meja, total, pajak, nama, catatan, pembayaran) VALUES (?, ?, ?, ?, ?, ?)");
+    mysqli_stmt_bind_param($p, "iiisss", $meja, $total, $pajak, $nama, $catatan, $pembayaran);
     mysqli_stmt_execute($p);
     $pesanan_id = mysqli_insert_id($koneksi);
 
@@ -51,6 +60,6 @@ try {
     exit("Pesanan gagal disimpan. Silakan coba lagi.");
 }
 
-$_SESSION["pesanan"] = ["id" => $pesanan_id, "meja" => $meja, "total" => $total, "items" => $items];
-header("Location: sukses.php");
+$_SESSION["pesanan"] = ["id" => $pesanan_id, "meja" => $meja];
+header("Location: sukses.php?baru=1");
 exit;

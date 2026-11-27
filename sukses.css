@@ -1,0 +1,15 @@
+.struk { max-width: 440px; margin: 0 auto; overflow: hidden; background: white; border-radius: 22px; }
+.atas { padding: 28px 20px 18px; text-align: center; color: white; background: linear-gradient(120deg, #0f2352, #2456c4); }
+.atas span { font-size: 48px; }
+.atas h1 { margin: 6px 0; font-size: 26px; }
+.atas p { margin: 0; opacity: 0.9; }
+ol { display: flex; margin: 0; padding: 20px 10px 6px; list-style: none; }
+li { flex: 1; text-align: center; font-size: 13px; color: #8a91aa; }
+li b { display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 6px; border-radius: 50%; background: #eef0f6; }
+li.lewat { color: #1c2333; font-weight: bold; }
+li.lewat b { background: #1f9d63; color: white; }
+.badan { padding: 10px 20px 20px; }
+.badan .info { text-align: center; font-size: 14px; color: #6b7390; }
+.baris { align-items: center; font-size: 14px; }
+.catatan { padding: 10px 12px; font-size: 14px; border-radius: 10px; background: #fff5da; overflow-wrap: anywhere; }
+a.utama { display: block; text-align: center; text-decoration: none; }

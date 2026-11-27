@@ -8,6 +8,7 @@ Pelanggan memindai QR di meja, memilih menu, lalu pesanan masuk ke halaman kasir
 - Kelola menu dan ketersediaan
 - Kode QR per meja yang bisa dicetak
 - Login kasir dan token CSRF
+- Laporan penjualan harian
 
 ## Teknologi
 PHP, MySQL (MariaDB), HTML, CSS, JavaScript, QRCode.js, XAMPP
