@@ -25,6 +25,7 @@ while ($m = mysqli_fetch_assoc($menu)) {
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: #0f172a; padding-bottom: 80px; }
     
+    /* HEADER */
     header {
       background-color: white; padding: 16px 24px; display: flex; justify-content: space-between; 
       align-items: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100;
@@ -32,9 +33,11 @@ while ($m = mysqli_fetch_assoc($menu)) {
     header h1 { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .meja-badge { background: #0f172a; color: white; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; }
 
+    /* LAYOUT GRID */
     .container { max-width: 1200px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 350px; gap: 24px; align-items: start; }
     @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
 
+    /* BANNER */
     .banner {
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
       color: white; padding: 24px; border-radius: 16px; margin-bottom: 24px;
@@ -43,6 +46,7 @@ while ($m = mysqli_fetch_assoc($menu)) {
     .banner h2 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
     .banner p { color: #94a3b8; font-size: 14px; }
 
+    /* TAB KATEGORI */
     .tab-kategori { display: flex; gap: 10px; margin-bottom: 24px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
     .tab-kategori button {
       background: transparent; border: none; padding: 8px 16px; font-size: 15px; font-weight: 700;
@@ -51,42 +55,46 @@ while ($m = mysqli_fetch_assoc($menu)) {
     .tab-kategori button:hover { background: #f1f5f9; }
     .tab-kategori button.aktif { background: #0f172a; color: white; }
 
+    /* FILTER & PENCARIAN */
     .filter-box { display: flex; gap: 12px; margin-bottom: 20px; }
     .filter-box input { flex: 1; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 12px; font-family: inherit; font-size: 14px; outline: none; }
     .filter-box input:focus { border-color: #3b82f6; }
     .filter-box select { padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 12px; font-family: inherit; font-size: 14px; outline: none; background: white; }
 
+    /* MENU GRID */
     .kategori-section { display: none; }
     .kategori-section.aktif { display: block; animation: fadeIn 0.3s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     
-    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
     
     .menu-card {
-      background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-      transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column;
+      background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      transition: transform 0.2s; display: flex; flex-direction: column;
+      border: 1px solid #f1f5f9;
     }
-    .menu-card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+    .menu-card:hover { transform: translateY(-3px); }
     
-    .menu-img { width: 100%; height: 160px; object-fit: cover; background: #e2e8f0; display: flex; align-items: center; justify-content: center; color: #94a3b8; }
+    .menu-img { width: 100%; height: 110px; overflow: hidden; background: #f8fafc; display: flex; align-items: center; justify-content: center; }
     .menu-img img { width: 100%; height: 100%; object-fit: cover; }
     
-    .menu-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
-    .menu-body h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
-    .menu-body p { font-size: 13px; color: #64748b; margin-bottom: 12px; flex: 1; line-height: 1.4; }
+    .menu-body { padding: 10px; flex: 1; display: flex; flex-direction: column; }
+    .menu-body h3 { font-size: 13px; font-weight: 800; margin-bottom: 2px; color: #0f172a; line-height: 1.2; }
+    .menu-body p { font-size: 10px; color: #64748b; margin-bottom: 8px; flex: 1; line-height: 1.3; }
     
-    .menu-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
-    .harga { font-size: 16px; font-weight: 800; color: #0f172a; }
+    .menu-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #e2e8f0; padding-top: 8px; margin-top: auto; }
+    .harga { font-size: 12px; font-weight: 800; color: #0f172a; white-space: nowrap; }
+    
     .btn-tambah {
-      background: #0f172a; color: white; border: none; padding: 8px 16px; border-radius: 8px;
-      font-weight: 700; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: background 0.2s;
+      background: #0f172a; color: white; border: none; padding: 5px 8px; border-radius: 6px;
+      font-weight: 700; font-size: 10px; cursor: pointer; white-space: nowrap; transition: background 0.2s;
     }
     .btn-tambah:hover { background: #2563eb; }
 
+    /* KERANJANG */
     .keranjang { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); position: sticky; top: 90px; }
     .keranjang h2 { font-size: 18px; font-weight: 800; margin-bottom: 16px; border-bottom: 2px solid #f1f5f9; padding-bottom: 12px; }
     .item-keranjang { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 12px; color: #334155; }
-    .item-keranjang span:last-child { font-weight: 700; }
     
     .item-controls { display: flex; align-items: center; gap: 8px; }
     .btn-qty { background: #e2e8f0; border: none; width: 24px; height: 24px; border-radius: 6px; cursor: pointer; font-weight: bold; color: #0f172a; }
@@ -125,7 +133,9 @@ while ($m = mysqli_fetch_assoc($menu)) {
           <h2>Selamat datang! 👋</h2>
           <p>Pilih menu favoritmu, kami antar ke meja <?= $meja ?>.</p>
         </div>
-        <div style="font-size: 40px;">🥤</div>
+        <div style="font-size: 36px; display: flex; gap: 10px;">
+  ☕ 🍟
+</div>
       </div>
 
       <div class="tab-kategori">
