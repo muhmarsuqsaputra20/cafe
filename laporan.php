@@ -871,3 +871,263 @@ $stat_bulan = mysqli_fetch_row(mysqli_query($koneksi,
 </body>
 </html>
 >>>>>>> 20d6956f6027e0854a7531c6ac73c928ec789dc7
+<?php
+require "cek_login.php";
+require "koneksi.php";
+require "fungsi.php";
+
+$tanggal = $_GET["tanggal"] ?? "";
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
+    $tanggal = mysqli_fetch_row(mysqli_query($koneksi, "SELECT CURDATE()"))[0];
+}
+
+$p = mysqli_prepare($koneksi,
+    "SELECT * FROM pesanan WHERE status = 'selesai' AND DATE(dibuat) = ? ORDER BY id");
+mysqli_stmt_bind_param($p, "s", $tanggal);
+mysqli_stmt_execute($p);
+$daftar = mysqli_fetch_all(mysqli_stmt_get_result($p), MYSQLI_ASSOC);
+$total = array_sum(array_column($daftar, "total"));
+
+// Data mingguan
+$mingguan = mysqli_query($koneksi,
+    "SELECT DATE(dibuat) AS tgl, COUNT(*) AS jumlah, COALESCE(SUM(total), 0) AS omzet 
+     FROM pesanan WHERE status = 'selesai' AND dibuat >= CURDATE() - INTERVAL 6 DAY 
+     GROUP BY DATE(dibuat) ORDER BY tgl");
+$data_minggu = [];
+while ($m = mysqli_fetch_assoc($mingguan)) {
+    $data_minggu[$m["tgl"]] = $m;
+}
+$label_tgl = [];
+$data_omzet = [];
+$data_jumlah = [];
+for ($i = 6; $i >= 0; $i--) {
+    $tgl = date("Y-m-d", strtotime("-$i days"));
+    $label_tgl[] = date("d/m", strtotime($tgl));
+    $data_omzet[] = $data_minggu[$tgl]["omzet"] ?? 0;
+    $data_jumlah[] = $data_minggu[$tgl]["jumlah"] ?? 0;
+}
+
+// Data menu terlaris
+$menu_terlaris = mysqli_query($koneksi,
+    "SELECT m.nama, SUM(d.jumlah) AS terjual, SUM(d.jumlah * d.harga) AS pendapatan
+     FROM detail_pesanan d JOIN menu m ON m.id = d.menu_id
+     GROUP BY m.id ORDER BY terjual DESC LIMIT 5");
+
+// Total minggu & bulan
+$total_minggu = array_sum($data_omzet);
+$total_bulan = mysqli_fetch_assoc(mysqli_query($koneksi,
+    "SELECT COALESCE(SUM(total), 0) AS t FROM pesanan WHERE status = 'selesai' AND MONTH(dibuat) = MONTH(CURDATE()) AND YEAR(dibuat) = YEAR(CURDATE())"))["t"];
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Penjualan - Cafe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: #0f172a; padding-bottom: 50px; }
+    
+    /* HEADER NAVIGASI */
+    header {
+      background-color: #0f172a; color: white; padding: 16px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    header h1 { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    nav { display: flex; gap: 8px; }
+    nav a {
+      color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 500;
+      padding: 8px 16px; border-radius: 8px; transition: all 0.2s;
+    }
+    nav a:hover { background-color: rgba(255,255,255,0.1); color: white; }
+    nav a.aktif { background-color: white; color: #0f172a; font-weight: 700; }
+
+    .container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+    /* FILTER TANGGAL */
+    .filter-box {
+      background: white; padding: 16px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      display: flex; gap: 12px; align-items: center; margin-bottom: 24px; flex-wrap: wrap;
+    }
+    .filter-box input[type="date"] {
+      padding: 10px 14px; border: 2px solid #e2e8f0; border-radius: 10px;
+      font-family: inherit; font-size: 14px; font-weight: 600; color: #0f172a; outline: none;
+    }
+    .filter-box button {
+      padding: 10px 20px; background: #3b82f6; color: white; border: none; border-radius: 10px;
+      font-weight: 700; font-family: inherit; cursor: pointer; transition: background 0.2s;
+    }
+    .filter-box button:hover { background: #2563eb; }
+    .filter-box a.btn-excel {
+      padding: 10px 20px; background: #22c55e; color: white; border-radius: 10px;
+      font-weight: 700; text-decoration: none; font-size: 14px; transition: background 0.2s; margin-left: auto;
+    }
+    .filter-box a.btn-excel:hover { background: #16a34a; }
+
+    /* KARTU STATISTIK */
+    .angka { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .angka > div { background: white; padding: 20px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+    .angka span { font-size: 13px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .angka strong { display: block; font-size: 28px; font-weight: 800; color: #0f172a; margin-top: 8px; }
+
+    /* GRID LAPORAN */
+    .grid-laporan { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px; }
+    @media (max-width: 900px) { .grid-laporan { grid-template-columns: 1fr; } }
+    
+    .card { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+    .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+
+    /* TABEL */
+    table { width: 100%; border-collapse: collapse; }
+    table th { text-align: left; padding: 12px; font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
+    table td { padding: 14px 12px; font-size: 14px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+    table tbody tr:last-child td { border-bottom: none; }
+    table tbody tr:hover { background-color: #f8fafc; }
+    
+    .peringkat { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; font-weight: 700; font-size: 12px; }
+    .p-1 { background: #fef3c7; color: #d97706; }
+    .p-2 { background: #e2e8f0; color: #475569; }
+    .p-3 { background: #ffedd5; color: #ea580c; }
+    .p-lain { background: #f1f5f9; color: #64748b; }
+
+    .sepi { text-align: center; padding: 40px; color: #94a3b8; font-style: italic; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>☕ Kasir Cafe</h1>
+    <nav>
+      <a href="kasir.php">Kasir</a>
+      <a href="kelola.php">Kelola Menu</a>
+      <a href="qr.php">QR Meja</a>
+      <a class="aktif" href="laporan.php">Laporan</a>
+      <a href="logout.php" style="color:#f87171;">Keluar</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="filter-box">
+      <form method="get" style="display:flex; gap:12px; align-items:center;">
+        <input type="date" name="tanggal" value="<?= $tanggal ?>">
+        <button type="submit">Tampilkan</button>
+      </form>
+      <a href="export_excel.php?bulan=<?= date('Y-m') ?>" class="btn-excel">⬇️ Unduh Excel — <?= date('M Y') ?></a>
+    </div>
+
+    <div class="angka">
+      <div><span>Pesanan Selesai Hari Ini</span><strong><?= count($daftar) ?></strong><small style="color:#64748b; font-size:12px;"><?= date('d F Y', strtotime($tanggal)) ?></small></div>
+      <div><span>Pendapatan Hari Ini</span><strong><?= rupiah($total) ?></strong><small style="color:#64748b; font-size:12px;"><?= date('d/m/Y', strtotime($tanggal)) ?></small></div>
+      <div><span>Pendapatan Minggu Ini</span><strong><?= rupiah($total_minggu) ?></strong><small style="color:#64748b; font-size:12px;">Senin s.d. Minggu</small></div>
+      <div><span>Pendapatan Bulan Ini</span><strong><?= rupiah($total_bulan) ?></strong><small style="color:#64748b; font-size:12px;"><?= date('F Y') ?></small></div>
+    </div>
+
+    <div class="grid-laporan">
+      <div class="card">
+        <h3>📈 Grafik Penjualan 7 Hari Terakhir</h3>
+        <div style="position: relative; height: 300px; width: 100%;">
+          <canvas id="grafik"></canvas>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h3>🏆 Menu Terlaris</h3>
+        <table>
+          <thead><tr><th>#</th><th>Menu</th><th>Terjual</th><th>Pendapatan</th></tr></thead>
+          <tbody>
+            <?php
+            $no = 1;
+            while ($m = mysqli_fetch_assoc($menu_terlaris)) :
+                $kelas_p = $no <= 3 ? "p-$no" : "p-lain";
+            ?>
+              <tr>
+                <td><span class="peringkat <?= $kelas_p ?>"><?= $no ?></span></td>
+                <td style="font-weight:600; color:#0f172a;"><?= e($m["nama"]) ?></td>
+                <td><?= (int) $m["terjual"] ?>x</td>
+                <td><?= rupiah($m["pendapatan"]) ?></td>
+              </tr>
+            <?php $no++; endwhile; ?>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📋 Riwayat Transaksi (<?= date('d/m/Y', strtotime($tanggal)) ?>)</h3>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Meja</th><th>Item</th><th>Bayar</th><th>Total</th><th>Waktu</th></tr>
+        </thead>
+        <tbody>
+          <?php if (empty($daftar)) : ?>
+            <tr><td colspan="6" class="sepi">Tidak ada transaksi pada tanggal ini.</td></tr>
+          <?php endif; ?>
+          <?php
+          $detail = mysqli_prepare($koneksi, "SELECT m.nama, d.jumlah FROM detail_pesanan d JOIN menu m ON m.id = d.menu_id WHERE d.pesanan_id = ?");
+          foreach ($daftar as $d) :
+              mysqli_stmt_bind_param($detail, "i", $d["id"]);
+              mysqli_stmt_execute($detail);
+              $items = mysqli_fetch_all(mysqli_stmt_get_result($detail), MYSQLI_ASSOC);
+              $nama_item = implode(", ", array_map(fn($i) => $i["jumlah"] . "x " . $i["nama"], $items));
+          ?>
+            <tr>
+              <td>#<?= $d["id"] ?></td>
+              <td>Meja <?= $d["meja"] ?></td>
+              <td><?= e($nama_item) ?></td>
+              <td><?= e($d["pembayaran"]) ?></td>
+              <td style="font-weight:700; color:#0f172a;"><?= rupiah($d["total"]) ?></td>
+              <td><?= date("H:i", strtotime($d["dibuat"])) ?></td>
+            </tr>
+          <?php endforeach; ?>
+          <?php if (!empty($daftar)) : ?>
+            <tr style="background-color:#f8fafc; font-weight:bold;">
+              <td colspan="4" style="text-align:right; padding:16px;">Total Pendapatan:</td>
+              <td colspan="2" style="font-size:18px; color:#2563eb;"><?= rupiah($total) ?></td>
+            </tr>
+          <?php endif; ?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const ctx = document.getElementById('grafik').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: <?= json_encode($label_tgl) ?>,
+        datasets: [
+          {
+            label: 'Pendapatan (Rp)',
+            data: <?= json_encode($data_omzet) ?>,
+            backgroundColor: 'rgba(59, 130, 246, 0.8)',
+            borderRadius: 6,
+            yAxisID: 'y'
+          },
+          {
+            label: 'Jumlah Pesanan',
+            data: <?= json_encode($data_jumlah) ?>,
+            type: 'line',
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            borderWidth: 3,
+            tension: 0.4,
+            yAxisID: 'y1'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+          y: { beginAtZero: true, ticks: { callback: value => 'Rp ' + value.toLocaleString('id-ID') } },
+          y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
