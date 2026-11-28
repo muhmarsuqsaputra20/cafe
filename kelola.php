@@ -3,7 +3,6 @@ require "cek_login.php";
 require "koneksi.php";
 require "fungsi.php";
 
-// Proses Tambah Menu
 if (isset($_POST['tambah'])) {
     $nama = trim($_POST['nama']);
     $harga = (int) $_POST['harga'];
@@ -19,7 +18,6 @@ if (isset($_POST['tambah'])) {
     }
 }
 
-// Proses Hapus Menu
 if (isset($_GET['hapus'])) {
     $id = (int) $_GET['hapus'];
     mysqli_query($koneksi, "DELETE FROM menu WHERE id = $id");
@@ -37,89 +35,129 @@ $daftar_menu = mysqli_query($koneksi, "SELECT * FROM menu ORDER BY kategori, nam
   <title>Kelola Menu - Cafe</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --bg-hover: #334155;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: #0f172a; padding-bottom: 50px; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
     
-    /* HEADER */
-    header {
-      background-color: #0f172a; color: white; padding: 16px 24px;
-      display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    /* SIDEBAR DESKTOP */
+    .sidebar {
+      width: 260px; background: var(--bg-card); border-right: 1px solid var(--border-color);
+      padding: 24px; display: flex; flex-direction: column; gap: 8px; z-index: 100;
     }
-    header h1 { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-    nav { display: flex; gap: 8px; }
-    nav a {
-      color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 500;
-      padding: 8px 16px; border-radius: 8px; transition: all 0.2s;
+    .sidebar h1 { font-size: 22px; font-weight: 800; margin-bottom: 32px; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+    .sidebar a {
+      display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px;
+      color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 15px; transition: all 0.2s;
     }
-    nav a:hover { background-color: rgba(255,255,255,0.1); color: white; }
-    nav a.aktif { background-color: white; color: #0f172a; font-weight: 700; }
+    .sidebar a:hover { background-color: var(--bg-hover); color: var(--text-main); }
+    .sidebar a.aktif { background-color: var(--primary); color: white; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); }
+    .sidebar a.keluar { color: #f87171; margin-top: auto; }
+    .sidebar a.keluar:hover { background-color: rgba(248, 113, 113, 0.1); }
 
-    .container { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+    /* KONTEN UTAMA */
+    .main-content { flex: 1; padding: 32px; overflow-y: auto; }
+    .header-atas { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+    .header-atas h2 { font-size: 28px; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+    .user-info { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-muted); font-weight: 600; background: var(--bg-card); padding: 8px 16px; border-radius: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); }
 
-    /* NOTIFIKASI */
-    .alert {
-      padding: 16px; border-radius: 12px; margin-bottom: 24px; font-weight: 600;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .alert-sukses { background: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; }
-
-    /* FORM TAMBAH */
-    .card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 24px; border: 1px solid #e2e8f0; }
-    .card h2 { font-size: 18px; font-weight: 800; margin-bottom: 16px; border-bottom: 2px solid #f1f5f9; padding-bottom: 12px; }
+    .card { background: var(--bg-card); border-radius: 20px; padding: 24px; box-shadow: var(--shadow-sm); margin-bottom: 24px; border: 1px solid var(--border-color); }
+    .card h2 { font-size: 18px; font-weight: 800; margin-bottom: 16px; border-bottom: 2px solid var(--border-color); padding-bottom: 12px; color: var(--text-main); }
     
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
     
     .form-group { display: flex; flex-direction: column; gap: 6px; }
-    .form-group label { font-size: 13px; font-weight: 600; color: #475569; }
+    .form-group label { font-size: 13px; font-weight: 600; color: var(--text-muted); }
     .form-group input, .form-group select {
-      padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; font-family: inherit; font-size: 14px; outline: none; transition: border 0.2s;
+      padding: 12px; border: 2px solid var(--border-color); background: var(--bg-body); color: var(--text-main);
+      border-radius: 10px; font-family: inherit; font-size: 14px; outline: none; transition: border 0.2s;
     }
-    .form-group input:focus, .form-group select:focus { border-color: #3b82f6; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
     
     .btn-tambah {
-      background: #0f172a; color: white; border: none; padding: 12px 24px; border-radius: 10px;
+      background: var(--primary); color: white; border: none; padding: 14px 24px; border-radius: 10px;
       font-weight: 700; font-size: 14px; cursor: pointer; transition: background 0.2s; margin-top: 16px; grid-column: 1 / -1;
     }
-    .btn-tambah:hover { background: #2563eb; }
+    .btn-tambah:hover { background: var(--primary-hover); }
 
-    /* TABEL MENU */
-    table { width: 100%; border-collapse: collapse; }
-    table th { text-align: left; padding: 12px; font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
-    table td { padding: 16px 12px; font-size: 14px; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: middle; }
-    table tbody tr:hover { background-color: #f8fafc; }
+    /* TABEL SCROLLABLE */
+    .table-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    table th { text-align: left; padding: 12px; font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; border-bottom: 2px solid var(--border-color); }
+    table td { padding: 16px 12px; font-size: 14px; border-bottom: 1px solid var(--border-color); color: var(--text-main); vertical-align: middle; }
+    table tbody tr:hover { background-color: rgba(255,255,255,0.02); }
     
     .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-    .badge-makanan { background: #fef3c7; color: #d97706; }
-    .badge-minuman { background: #dbeafe; color: #2563eb; }
+    .badge-makanan { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .badge-minuman { background: rgba(99, 102, 241, 0.15); color: #818cf8; }
     
-    .btn-aksi {
-      text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; transition: all 0.2s;
+    .btn-aksi { text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; transition: all 0.2s; }
+    .btn-hapus { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .btn-hapus:hover { background: rgba(239, 68, 68, 0.3); }
+    
+    .alert { padding: 16px; border-radius: 12px; margin-bottom: 24px; font-weight: 600; background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .sepi { text-align: center; padding: 40px; color: var(--text-muted); font-style: italic; }
+
+    /* RESPONSIVE MOBILE */
+    .bottom-nav { display: none; }
+    @media (max-width: 768px) {
+      body { flex-direction: column; padding-bottom: 80px; }
+      .sidebar { display: none; }
+      .bottom-nav {
+        display: flex; position: fixed; bottom: 0; left: 0; right: 0;
+        background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(10px);
+        border-top: 1px solid var(--border-color); padding: 10px 16px;
+        justify-content: space-around; align-items: center; z-index: 1000;
+        box-shadow: 0 -4px 12px rgba(0,0,0,0.3);
+      }
+      .bottom-nav a { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: var(--text-muted); font-size: 11px; font-weight: 600; }
+      .bottom-nav a.aktif { color: var(--primary); }
+      .bottom-nav a span.icon { font-size: 20px; }
+      
+      .header-atas { flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 24px; }
+      .header-atas h2 { font-size: 24px; }
+      .main-content { padding: 20px; }
+      .card { padding: 20px; border-radius: 16px; }
     }
-    .btn-hapus { background: #fee2e2; color: #ef4444; }
-    .btn-hapus:hover { background: #fecaca; }
-    
-    .sepi { text-align: center; padding: 40px; color: #94a3b8; font-style: italic; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>☕ Kasir Cafe</h1>
-    <nav>
-      <a href="kasir.php">Kasir</a>
-      <a class="aktif" href="kelola.php">Kelola Menu</a>
-      <a href="qr.php">QR Meja</a>
-      <a href="laporan.php">Laporan</a>
-      <a href="logout.php" style="color:#f87171;">Keluar</a>
-    </nav>
-  </header>
+  <aside class="sidebar">
+    <h1>☕ POS CAFE</h1>
+    <a href="kasir.php">🏠 Kasir</a>
+    <a class="aktif" href="kelola.php">📋 Kelola Menu</a>
+    <a href="qr.php">📱 QR Meja</a>
+    <a href="laporan.php">📊 Laporan</a>
+    <a href="sesi_kasir.php">💼 Sesi Kasir</a>
+    <a href="stok.php">📦 Stok</a>
+    <a href="logout.php" class="keluar">🚪 Keluar</a>
+  </aside>
 
-  <div class="container">
+  <main class="main-content">
+    <div class="header-atas">
+      <h2>Kelola Menu</h2>
+      <div class="user-info">👤 Kasir</div>
+    </div>
+
     <?php if (isset($_GET['sukses'])) : ?>
-      <div class="alert alert-sukses">
-        ✅ Berhasil! Perubahan pada menu telah disimpan.
-      </div>
+      <div class="alert">✅ Berhasil! Perubahan pada menu telah disimpan.</div>
     <?php endif; ?>
 
     <div class="card">
@@ -152,38 +190,48 @@ $daftar_menu = mysqli_query($koneksi, "SELECT * FROM menu ORDER BY kategori, nam
 
     <div class="card">
       <h2>📋 Daftar Menu Saat Ini</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>No</th>
-            <th>Nama Menu</th>
-            <th>Kategori</th>
-            <th>Harga</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody>
-          <?php if (mysqli_num_rows($daftar_menu) === 0) : ?>
-            <tr><td colspan="5" class="sepi">Belum ada menu yang terdaftar.</td></tr>
-          <?php endif; ?>
-          <?php $no = 1; while ($m = mysqli_fetch_assoc($daftar_menu)) : ?>
+      <div class="table-wrapper">
+        <table>
+          <thead>
             <tr>
-              <td><?= $no++ ?></td>
-              <td style="font-weight: 700; color: #0f172a;"><?= e($m['nama']) ?></td>
-              <td>
-                <span class="badge <?= $m['kategori'] === 'Makanan' ? 'badge-makanan' : 'badge-minuman' ?>">
-                  <?= e($m['kategori']) ?>
-                </span>
-              </td>
-              <td style="font-weight: 600;"><?= rupiah($m['harga']) ?></td>
-              <td>
-                <a href="kelola.php?hapus=<?= $m['id'] ?>" class="btn-aksi btn-hapus" onclick="return confirm('Yakin ingin menghapus menu ini?')">Hapus</a>
-              </td>
+              <th>No</th>
+              <th>Nama Menu</th>
+              <th>Kategori</th>
+              <th>Harga</th>
+              <th>Aksi</th>
             </tr>
-          <?php endwhile; ?>
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            <?php if (mysqli_num_rows($daftar_menu) === 0) : ?>
+              <tr><td colspan="5" class="sepi">Belum ada menu yang terdaftar.</td></tr>
+            <?php endif; ?>
+            <?php $no = 1; while ($m = mysqli_fetch_assoc($daftar_menu)) : ?>
+              <tr>
+                <td><?= $no++ ?></td>
+                <td style="font-weight: 700;"><?= e($m['nama']) ?></td>
+                <td>
+                  <span class="badge <?= $m['kategori'] === 'Makanan' ? 'badge-makanan' : 'badge-minuman' ?>">
+                    <?= e($m['kategori']) ?>
+                  </span>
+                </td>
+                <td style="font-weight: 600;"><?= rupiah($m['harga']) ?></td>
+                <td>
+                  <a href="kelola.php?hapus=<?= $m['id'] ?>" class="btn-aksi btn-hapus" onclick="return confirm('Yakin ingin menghapus menu ini?')">Hapus</a>
+                </td>
+              </tr>
+            <?php endwhile; ?>
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
+  </main>
+
+   <nav class="bottom-nav">
+    <a href="kasir.php"><span class="icon">🏠</span>Kasir</a>
+    <a href="kelola.php"><span class="icon">📋</span>Menu</a>
+    <a href="qr.php"><span class="icon">📱</span>QR</a>
+    <a href="laporan.php"><span class="icon">📊</span>Laporan</a>
+    <a href="pelanggan.php"><span class="icon">👥</span>Pelanggan</a>
+  </nav>
 </body>
 </html>
