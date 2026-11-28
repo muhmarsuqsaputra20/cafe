@@ -1,0 +1,192 @@
+* { box-sizing: border-box; }
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 16px;
+  background: #f7f1ea;
+  color: #2d1e12;
+}
+
+header {
+  margin: 0 -16px;
+  padding: 32px 20px;
+  text-align: center;
+  color: white;
+  background: linear-gradient(135deg, #3b2416, #8a5a3b);
+  border-radius: 0 0 28px 28px;
+}
+header h1 { margin: 0; font-size: 32px; }
+header p { margin: 4px 0 14px; opacity: 0.85; }
+
+.meja {
+  display: inline-block;
+  padding: 6px 18px;
+  border-radius: 20px;
+  background: #f4c979;
+  color: #3b2416;
+  font-weight: bold;
+}
+
+h2 { margin: 24px 0 12px; font-size: 20px; color: #6f4e37; }
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  background: white;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(59, 36, 22, 0.08);
+}
+.item.dipilih { border-color: #c98a4b; background: #fffaf2; }
+
+.ikon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  font-size: 28px;
+  background: #f3e6d6;
+  border-radius: 14px;
+}
+
+.info { flex: 1; display: flex; flex-direction: column; }
+.info span { color: #a35f28; font-weight: bold; font-size: 14px; }
+
+.jumlah { display: flex; align-items: center; gap: 4px; }
+.jumlah button {
+  width: 34px;
+  height: 34px;
+  font-size: 20px;
+  border: none;
+  border-radius: 50%;
+  background: #6f4e37;
+  color: white;
+  cursor: pointer;
+}
+.jumlah input {
+  width: 32px;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-size: 16px;
+  font-weight: bold;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.jumlah input::-webkit-inner-spin-button,
+.jumlah input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+.bawah {
+  position: sticky;
+  bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 12px;
+  padding: 14px 16px;
+  background: #3b2416;
+  color: white;
+  border-radius: 18px;
+}
+.bawah div { display: flex; flex-direction: column; }
+.bawah strong { font-size: 20px; }
+
+#kirim {
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: bold;
+  border: none;
+  border-radius: 12px;
+  background: #f4c979;
+  color: #3b2416;
+  cursor: pointer;
+}
+#kirim:disabled { opacity: 0.5; cursor: not-allowed; }
+.daftar-meja {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.daftar-meja a {
+  padding: 24px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: bold;
+  text-decoration: none;
+  color: #3b2416;
+  background: white;
+  border: 2px solid #e5d3bd;
+  border-radius: 16px;
+}
+
+.daftar-meja a:hover { background: #f4c979; }
+.form { display: flex; flex-direction: column; gap: 12px; }
+.form input, .form button {
+  padding: 14px;
+  font-size: 16px;
+  border-radius: 12px;
+  border: 1px solid #ccb8a0;
+}
+.form button { background: #6f4e37; color: white; font-weight: bold; cursor: pointer; }
+.pesanan {
+  background: white;
+  border: 2px solid #e5d3bd;
+  border-radius: 16px;
+  padding: 0 16px 16px;
+  margin-top: 16px;
+}
+.form select {
+  padding: 14px;
+  font-size: 16px;
+  border-radius: 12px;
+  border: 1px solid #ccb8a0;
+}
+/* Tema hijau untuk semua halaman */
+body { background: #f6f4ef; color: #1d2a24; }
+
+header {
+  background:
+    radial-gradient(circle at 90% 20%, #2f7a58 0 60px, transparent 61px),
+    #12432f;
+}
+
+h1, h2 { color: #12432f; }
+header h1 { color: white; }
+
+.meja {
+  margin: 4px;
+  background: #ffc94a;
+  color: #12432f;
+  text-decoration: none;
+}
+
+.item, .pesanan {
+  border-color: #dbe6df;
+  box-shadow: 0 4px 14px rgba(18, 67, 47, 0.08);
+}
+
+.info span { color: #c2561a; }
+.bawah { background: #12432f; }
+
+.form input, .form select { border-color: #b9ccc0; }
+
+.form button {
+  background: #12432f;
+  color: white;
+  border: none;
+  border-radius: 30px;
+}
+
+.form button:hover { background: #1f6446; }
+
+.daftar-meja a { color: #12432f; border-color: #dbe6df; }
+.daftar-meja a:hover { background: #ffc94a; }
