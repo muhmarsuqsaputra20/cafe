@@ -240,5 +240,6 @@ $total_bulan = mysqli_fetch_assoc(mysqli_query($koneksi,
       }
     });
   </script>
+ <script src="tampilan.js?v=5"></script>
 </body>
 </html>

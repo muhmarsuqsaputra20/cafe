@@ -30,6 +30,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     foreach (is_array($keranjang) ? $keranjang : [] as $k) {
         $id = (int) ($k["id"] ?? 0);
         $jumlah = (int) ($k["jumlah"] ?? 0);
+        if (!empty($menu[$id]["habis"])) {
+            $galat = $menu[$id]["nama"] . " sedang habis.";
+            break;
+        }
         if (!isset($menu[$id]) || $jumlah < 1 || $jumlah > 100) {
             $galat = "Ada menu atau jumlah yang tidak valid.";
             break;
@@ -84,53 +88,53 @@ $sukses = $galat ? 0 : (int) ($_GET["sukses"] ?? 0);
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     [hidden] { display: none !important; }
-    body { display: flex; min-height: 100vh; font-family: 'Plus Jakarta Sans', sans-serif; background: #0f172a; color: #f8fafc; }
+    body { display: flex; min-height: 100vh; font-family: 'Plus Jakarta Sans', sans-serif; background: #1c1410; color: #fbf3ea; }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
     button:disabled { opacity: .4; cursor: not-allowed; }
-    aside.sisi { flex: 0 0 220px; padding: 20px; background: #1e293b; border-right: 1px solid #334155; }
-    .merek { margin-bottom: 24px; font-size: 20px; font-weight: 800; color: #818cf8; }
-    .sisi a { display: block; margin-bottom: 4px; padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #94a3b8; text-decoration: none; }
-    .sisi a:hover { background: #334155; color: #fff; }
-    .sisi a.aktif { background: #6366f1; color: #fff; }
+    aside.sisi { flex: 0 0 220px; padding: 20px; background: #2a1f19; border-right: 1px solid #4a382d; }
+    .merek { margin-bottom: 24px; font-size: 20px; font-weight: 800; color: #e8ac6a; }
+    .sisi a { display: block; margin-bottom: 4px; padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #bfa996; text-decoration: none; }
+    .sisi a:hover { background: #4a382d; color: #fff; }
+    .sisi a.aktif { background: #d9944a; color: #fff; }
     .sisi a.keluar { color: #f87171; }
     main { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 18px; align-items: start; padding: 20px; }
     .notif { grid-column: 1 / -1; padding: 13px 16px; border: 1px solid #10b981; border-radius: 12px; background: rgba(16,185,129,.15); font-size: 14px; font-weight: 600; }
-    .notif a { margin-left: 12px; color: #a5b4fc; }
+    .notif a { margin-left: 12px; color: #f0c490; }
     .notif.salah { border-color: #ef4444; background: rgba(239,68,68,.15); }
-    .kartu { padding: 18px; background: #1e293b; border: 1px solid #334155; border-radius: 18px; }
+    .kartu { padding: 18px; background: #2a1f19; border: 1px solid #4a382d; border-radius: 18px; }
     .kepala { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
     h1, h2 { font-size: 20px; }
-    .mode button { padding: 8px 14px; font-size: 13px; font-weight: 700; color: #94a3b8; background: #0f172a; border: 0; border-radius: 10px; }
-    .mode button.aktif { background: #6366f1; color: #fff; }
-    input, select { width: 100%; padding: 11px 13px; font-size: 14px; color: #f8fafc; background: #0f172a; border: 2px solid #334155; border-radius: 12px; outline: none; }
-    input:focus, select:focus { border-color: #6366f1; }
+    .mode button { padding: 8px 14px; font-size: 13px; font-weight: 700; color: #bfa996; background: #1c1410; border: 0; border-radius: 10px; }
+    .mode button.aktif { background: #d9944a; color: #fff; }
+    input, select { width: 100%; padding: 11px 13px; font-size: 14px; color: #fbf3ea; background: #1c1410; border: 2px solid #4a382d; border-radius: 12px; outline: none; }
+    input:focus, select:focus { border-color: #d9944a; }
     .saring { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-bottom: 14px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-    .menu { display: flex; align-items: center; gap: 10px; padding: 10px; text-align: left; color: #f8fafc; background: #0f172a; border: 2px solid #334155; border-radius: 14px; }
-    .menu:hover, .menu.dipilih { border-color: #6366f1; }
-    .gambar { display: grid; place-items: center; flex: 0 0 58px; height: 58px; overflow: hidden; font-size: 28px; background: #1e293b; border-radius: 10px; }
+    .menu { display: flex; align-items: center; gap: 10px; padding: 10px; text-align: left; color: #fbf3ea; background: #1c1410; border: 2px solid #4a382d; border-radius: 14px; }
+    .menu:hover, .menu.dipilih { border-color: #d9944a; }
+    .gambar { display: grid; place-items: center; flex: 0 0 58px; height: 58px; overflow: hidden; font-size: 28px; background: #2a1f19; border-radius: 10px; }
     .gambar img { width: 100%; height: 100%; object-fit: cover; }
     .menu span.teks { display: flex; flex-direction: column; min-width: 0; }
     .menu strong { font-size: 13px; line-height: 1.3; }
-    .menu small { font-size: 11px; color: #94a3b8; }
+    .menu small { font-size: 11px; color: #bfa996; }
     .menu b { font-size: 13px; color: #34d399; }
     .grid.besar { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
     .grid.besar .menu { flex-direction: column; align-items: stretch; }
     .grid.besar .gambar { flex: none; height: 110px; font-size: 48px; }
     .keranjang { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; }
-    label { display: block; margin-bottom: 10px; font-size: 12px; font-weight: 700; color: #94a3b8; }
+    label { display: block; margin-bottom: 10px; font-size: 12px; font-weight: 700; color: #bfa996; }
     label input, label select { display: block; margin-top: 5px; }
     .dua { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .item { padding: 10px 0; border-top: 1px solid #334155; }
+    .item { padding: 10px 0; border-top: 1px solid #4a382d; }
     .item .atas { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
     .item .atas span:first-child { flex: 1; font-weight: 700; }
     .jumlah { display: flex; align-items: center; gap: 8px; }
-    .jumlah button { width: 28px; height: 28px; color: #fff; background: #334155; border: 0; border-radius: 50%; font-weight: 800; }
+    .jumlah button { width: 28px; height: 28px; color: #fff; background: #4a382d; border: 0; border-radius: 50%; font-weight: 800; }
     .item input { padding: 8px 10px; font-size: 12px; }
-    #hampa { padding: 24px 0; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #334155; }
-    .hitung { margin: 8px 0 12px; padding-top: 10px; border-top: 2px dashed #475569; }
-    .hitung div { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; color: #94a3b8; }
+    #hampa { padding: 24px 0; text-align: center; font-size: 13px; color: #bfa996; border-top: 1px solid #4a382d; }
+    .hitung { margin: 8px 0 12px; padding-top: 10px; border-top: 2px dashed #7a6252; }
+    .hitung div { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; color: #bfa996; }
     .hitung .total { font-size: 19px; font-weight: 800; color: #fff; }
     .simpan { width: 100%; padding: 14px; font-weight: 800; color: #fff; background: #10b981; border: 0; border-radius: 12px; }
     .kosongkan { width: 100%; margin-top: 8px; padding: 10px; font-size: 13px; font-weight: 700; color: #f87171; background: none; border: 1px solid #f87171; border-radius: 12px; }
@@ -143,6 +147,7 @@ $sukses = $galat ? 0 : (int) ($_GET["sukses"] ?? 0);
       main { padding: 12px; }
       .saring { grid-template-columns: 1fr; }
     }
+    .sisi a.aktif, .mode button.aktif { color: #1c1410; }
   </style>
 </head>
 <body>
@@ -186,13 +191,13 @@ $sukses = $galat ? 0 : (int) ($_GET["sukses"] ?? 0);
       </div>
       <div class="grid" id="grid">
         <?php foreach ($menu as $id => $m) : ?>
-          <button type="button" class="menu" data-id="<?= $id ?>" data-nama="<?= e($m["nama"]) ?>" data-harga="<?= (int) $m["harga"] ?>" data-kategori="<?= e($m["kategori"]) ?>">
+          <button type="button" class="menu" <?= !empty($m["habis"]) ? "disabled" : "" ?> data-id="<?= $id ?>" data-nama="<?= e($m["nama"]) ?>" data-harga="<?= (int) $m["harga"] ?>" data-kategori="<?= e($m["kategori"]) ?>">
             <span class="gambar">
               <?php if (!empty($m["gambar"]) && file_exists($m["gambar"])) : ?>
                 <img src="<?= e($m["gambar"]) ?>" alt="" loading="lazy">
               <?php else : ?><?= $m["kategori"] === "Minuman" ? "🥤" : "🍽️" ?><?php endif; ?>
             </span>
-            <span class="teks"><strong><?= e($m["nama"]) ?></strong><small><?= e($m["kategori"]) ?></small><b><?= rupiah($m["harga"]) ?></b></span>
+            <span class="teks"><strong><?= e($m["nama"]) ?></strong><small><?= e($m["kategori"]) ?></small><b><?= !empty($m["habis"]) ? "HABIS" : rupiah($m["harga"]) ?></b></span>
           </button>
         <?php endforeach; ?>
       </div>
@@ -351,5 +356,6 @@ $sukses = $galat ? 0 : (int) ($_GET["sukses"] ?? 0);
     pakaiMode(modeAwal);
     gambar();
   </script>
+  <script src="tampilan.js?v=5"></script>
 </body>
 </html>

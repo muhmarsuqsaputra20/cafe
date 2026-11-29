@@ -1,0 +1,12 @@
+<?php
+// Dipanggil oleh notif.js untuk mengecek pesanan baru (hanya untuk kasir yang login)
+require "cek_login.php";
+require_once "koneksi.php";
+
+header('Content-Type: application/json');
+header('Cache-Control: no-store');
+
+$hasil = mysqli_query($koneksi, "SELECT COALESCE(MAX(id), 0) AS terakhir, COUNT(*) AS jumlah FROM pesanan WHERE status = 'baru'");
+$data = mysqli_fetch_assoc($hasil);
+
+echo json_encode(['terakhir' => (int) $data['terakhir'], 'jumlah' => (int) $data['jumlah']]);

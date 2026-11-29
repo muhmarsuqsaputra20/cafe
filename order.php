@@ -202,5 +202,6 @@ $nilai = array_sum(array_column($tampil, "total"));
       document.querySelectorAll('tbody tr').forEach((b) => (b.hidden = !b.dataset.cari.includes(kata)));
     });
   </script>
+ <script src="tampilan.js?v=5"></script>
 </body>
 </html>

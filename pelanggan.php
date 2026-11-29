@@ -203,5 +203,6 @@ $daftar_pelanggan = mysqli_query($koneksi, "SELECT * FROM pelanggan ORDER BY nam
     <a href="laporan.php"><span class="icon">📊</span>Laporan</a>
     <a href="sesi_kasir.php"><span class="icon">💼</span>Sesi</a>
   </nav>
+ <script src="tampilan.js?v=5"></script>
 </body>
 </html>
