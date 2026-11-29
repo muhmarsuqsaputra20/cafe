@@ -30,13 +30,15 @@ $pembayaran = ($data['pembayaran'] ?? '') === 'QRIS' ? 'QRIS' : 'Tunai';
 
 $catatan = mb_substr(trim((string) ($data['catatan'] ?? '')), 0, 200);
 
+// Nama wajib untuk semua pesanan (dicetak di stiker)
+$nama = mb_substr(trim((string) ($data['nama'] ?? '')), 0, 50);
+if ($nama === '') gagal('Isi nama pemesan.');
+
 // Data pengantaran hanya disimpan untuk pesanan Delivery
-$nama = $no_hp = $alamat = '';
+$no_hp = $alamat = '';
 if ($tipe_order === 'Delivery') {
-    $nama = mb_substr(trim((string) ($data['nama'] ?? '')), 0, 50);
     $no_hp = preg_replace('/[\s-]/', '', (string) ($data['no_hp'] ?? ''));
     $alamat = mb_substr(trim((string) ($data['alamat'] ?? '')), 0, 255);
-    if ($nama === '') gagal('Isi nama penerima.');
     if (!preg_match('/^\+?[0-9]{9,15}$/D', $no_hp)) gagal('Nomor HP tidak valid.');
     if (mb_strlen($alamat) < 10) gagal('Alamat belum lengkap.');
 }

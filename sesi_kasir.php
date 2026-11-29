@@ -331,6 +331,6 @@ $nama_user = $_SESSION["nama_lengkap"] ?? $_SESSION["kasir"] ?? "Kasir";
     document.getElementById('lanjut').addEventListener('click', () => { halaman++; tampilkan(); });
     tampilkan();
   </script>
- <script src="tampilan.js?v=5"></script>
+ <script src="tampilan.js?v=<?= filemtime(__DIR__ . '/tampilan.js') ?>"></script>
 </body>
 </html>

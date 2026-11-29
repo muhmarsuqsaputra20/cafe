@@ -240,6 +240,6 @@ $total_bulan = mysqli_fetch_assoc(mysqli_query($koneksi,
       }
     });
   </script>
- <script src="tampilan.js?v=5"></script>
+ <script src="tampilan.js?v=<?= filemtime(__DIR__ . '/tampilan.js') ?>"></script>
 </body>
 </html>

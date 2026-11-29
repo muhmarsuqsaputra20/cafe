@@ -233,6 +233,6 @@ $daftar_menu = mysqli_query($koneksi, "SELECT * FROM menu ORDER BY kategori, nam
     <a href="laporan.php"><span class="icon">📊</span>Laporan</a>
     <a href="pelanggan.php"><span class="icon">👥</span>Pelanggan</a>
   </nav>
-  <script src="tampilan.js?v=5"></script>
+ <script src="tampilan.js?v=<?= filemtime(__DIR__ . '/tampilan.js') ?>"></script>
 </body>
 </html>

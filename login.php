@@ -58,6 +58,40 @@ input:focus{border-color:#e8ac6a;box-shadow:0 0 0 4px rgba(232,172,106,.2)}
 .masuk:disabled{opacity:.6;cursor:wait}
 @media(max-width:720px){.bungkus{grid-template-columns:1fr;max-width:420px}.promo{padding:24px}.promo div:nth-child(2),.promo ul{display:none}form{padding:30px 24px}}
 </style>
+<meta name="theme-color" content="#1c1410">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<script>
+// 1. BUAT MANIFEST
+(() => {
+  const dasar = new URL('./', location.href).href;
+  const manifest = {
+    id: dasar + 'login.php',
+    name: 'Kasir Cafe',
+    short_name: 'Kasir Cafe',
+    start_url: dasar + 'login.php',
+    scope: dasar,
+    display: 'standalone',
+    background_color: '#1c1410',
+    theme_color: '#1c1410',
+    icons: [192, 512].flatMap(n => ['any', 'maskable'].map(guna => ({ src: dasar + 'icon-' + n + '.png', sizes: n + 'x' + n, type: 'image/png', purpose: guna })))
+  };
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+  document.head.appendChild(link);
+})();
+
+// 2. DAFTARKAN SERVICE WORKER (Dipindah ke atas agar langsung dieksekusi)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => console.log('SW berhasil didaftarkan:', reg.scope))
+      .catch(err => console.log('SW gagal didaftarkan:', err));
+  });
+}
+</script>
 </head>
 <body>
 <div class="bungkus">
@@ -98,6 +132,23 @@ window.addEventListener("pageshow", function () {
   masuk.disabled = false;
   masuk.textContent = "Masuk →";
 });
+</script>
+<button type="button" id="pasang" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10;padding:13px 22px;font:700 14px 'Plus Jakarta Sans',sans-serif;white-space:nowrap;color:#1c1410;background:#fbf3ea;border:0;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer">📲 Pasang Aplikasi Kasir</button>
+<script>
+// Tombol instal (hanya muncul jika syarat PWA terpenuhi)
+(() => {
+  const tombol = document.getElementById('pasang');
+  let ajakan = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ajakan = e; tombol.hidden = false; });
+  tombol.addEventListener('click', async () => {
+    if (!ajakan) return;
+    ajakan.prompt();
+    await ajakan.userChoice;
+    ajakan = null;
+    tombol.hidden = true;
+  });
+  window.addEventListener('appinstalled', () => { tombol.hidden = true; });
+})();
 </script>
 </body>
 </html>

@@ -207,8 +207,9 @@ while ($m = mysqli_fetch_assoc($menu)) {
           </div>
           <input type="hidden" id="tipe-order" value="<?= $tipe_awal ?>">
         </div>
+        <label for="nama-penerima" class="judul-pilihan" style="display:block;">Nama Pemesan</label>
+        <input type="text" id="nama-penerima" maxlength="50" placeholder="Contoh: Andi" autocomplete="name" style="width:100%; padding:10px 12px; margin-bottom:14px; border:2px solid #dccbb8; border-radius:10px; font-family:inherit; font-size:14px;">
         <div id="info-antar" style="display:none; margin-bottom:14px;">
-          <input type="text" id="nama-penerima" maxlength="50" placeholder="Nama penerima" aria-label="Nama penerima" autocomplete="name" style="width:100%; padding:10px 12px; margin-bottom:8px; border:2px solid #dccbb8; border-radius:10px; font-family:inherit; font-size:14px;">
           <input type="tel" id="no-hp" maxlength="20" placeholder="Nomor HP, contoh: 081234567890" aria-label="Nomor HP" autocomplete="tel" style="width:100%; padding:10px 12px; margin-bottom:8px; border:2px solid #dccbb8; border-radius:10px; font-family:inherit; font-size:14px;">
           <textarea id="alamat" maxlength="255" rows="3" placeholder="Alamat lengkap pengantaran" aria-label="Alamat" style="width:100%; padding:10px 12px; margin-bottom:8px; border:2px solid #dccbb8; border-radius:10px; font-family:inherit; font-size:14px; resize:vertical;"></textarea>
         </div>
@@ -336,8 +337,8 @@ while ($m = mysqli_fetch_assoc($menu)) {
       const nama = document.getElementById('nama-penerima').value.trim();
       const no_hp = document.getElementById('no-hp').value.replace(/[\s-]/g, '');
       const alamat = document.getElementById('alamat').value.trim();
+      if (nama === '') { alert("Isi nama pemesan."); document.getElementById('nama-penerima').focus(); return; }
       if (tipe_order === 'Delivery') {
-        if (nama === '') { alert("Isi nama penerima."); return; }
         if (!/^\+?[0-9]{9,15}$/.test(no_hp)) { alert("Isi nomor HP yang benar (9-15 angka)."); return; }
         if (alamat.length < 10) { alert("Isi alamat lengkap (minimal 10 huruf)."); return; }
       }
@@ -394,6 +395,5 @@ while ($m = mysqli_fetch_assoc($menu)) {
       });
     });
   </script>
-  <script src="tampilan.js?v=5"></script>
 </body>
 </html>

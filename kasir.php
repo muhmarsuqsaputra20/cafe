@@ -198,6 +198,7 @@ $detail = mysqli_prepare($koneksi,
           </form>
           
           <a href="struk.php?id=<?= (int) $p["id"] ?>" target="_blank" class="btn-struk" style="margin-top:12px;">🖨️ Cetak Struk</a>
+          <a href="label.php?id=<?= (int) $p["id"] ?>" target="_blank" class="btn-struk" style="margin-top:12px;">🏷️ Stiker Gelas</a>
         </article>
       <?php endforeach; ?>
     </div>
@@ -210,7 +211,7 @@ $detail = mysqli_prepare($koneksi,
     <a href="laporan.php"><span class="icon">📊</span>Laporan</a>
     <a href="sesi_kasir.php"><span class="icon">💼</span>Sesi</a>
   </nav>
- <script src="tampilan.js?v=5"></script>
+  <script src="tampilan.js?v=<?= filemtime(__DIR__ . '/tampilan.js') ?>"></script>
   <script>
   // Pesanan masuk otomatis + bunyi notifikasi
   (() => {

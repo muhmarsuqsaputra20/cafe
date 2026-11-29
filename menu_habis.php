@@ -79,6 +79,5 @@ $jumlah_habis = count(array_filter($menu, fn($m) => !empty($m["habis"])));
       document.querySelectorAll('.kartu').forEach(k => k.hidden = !k.dataset.nama.toLowerCase().includes(kata));
     });
   </script>
- <script src="tampilan.js?v=5"></script>
-</body>
+ <script src="tampilan.js?v=<?= filemtime(__DIR__ . '/tampilan.js') ?>"></script>
 </html>

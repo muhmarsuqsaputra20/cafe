@@ -84,6 +84,6 @@ require "cek_login.php";
       }
     });
   </script>
- <script src="tampilan.js?v=5"></script>
+ <script src="tampilan.js?v=<?= filemtime(__DIR__ . '/tampilan.js') ?>"></script>
 </body>
 </html>

@@ -41,7 +41,71 @@ function temaKopi() {
   tulisanGelap();
 }
 
+// Menu khusus HP: bilah bawah + tombol "Lainnya" berisi semua fitur
+function menuHP(daftar, halaman, svg) {
+  const titik = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+  const utama = [["kasir.php", "Kasir"], ["pos.php", "Buat Order"], ["order.php", "Order"], ["menu_habis.php", "Habis"]];
+  const item = daftar.filter((d) => d.length > 1);
+  const tautan = (d, teks) => {
+    const kelas = (d[0] === halaman ? "aktif " : "") + (d[0] === "logout.php" ? "keluar" : "");
+    return '<a class="' + kelas + '" href="' + d[0] + '">' + svg(d[2]) + "<span>" + (teks || d[1]) + "</span></a>";
+  };
+  const diUtama = utama.some((u) => u[0] === halaman);
+
+  const wadah = document.createElement("div");
+  wadah.id = "hp-menu";
+  wadah.innerHTML =
+    '<div class="hp-latar" hidden></div>' +
+    '<div class="hp-lembar" id="hp-lembar" hidden><p>Semua Fitur</p><div class="hp-grid">' + item.map((d) => tautan(d)).join("") + "</div></div>" +
+    '<div class="hp-bilah" role="navigation" aria-label="Menu utama">' +
+    utama.map((u) => tautan(item.find((d) => d[0] === u[0]), u[1])).join("") +
+    '<button type="button" class="' + (diUtama ? "" : "aktif") + '" aria-expanded="false" aria-controls="hp-lembar">' + titik + "<span>Lainnya</span></button></div>";
+  document.body.appendChild(wadah);
+
+  const tombol = wadah.querySelector("button");
+  const lembar = wadah.querySelector(".hp-lembar");
+  const latar = wadah.querySelector(".hp-latar");
+  const buka = (ya) => { lembar.hidden = latar.hidden = !ya; tombol.setAttribute("aria-expanded", ya); };
+  tombol.addEventListener("click", () => buka(lembar.hidden));
+  latar.addEventListener("click", () => buka(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") buka(false); });
+
+  const gaya = document.createElement("style");
+  gaya.textContent = `
+    #hp-menu { display: none; }
+    @media (max-width: 768px) {
+      #premium, .bottom-nav { display: none !important; }
+      body { padding-bottom: calc(86px + env(safe-area-inset-bottom)) !important; }
+      #hp-menu { display: block; font-family: 'Plus Jakarta Sans', sans-serif; }
+      #hp-menu [hidden] { display: none !important; }
+      #hp-menu svg { width: 22px; height: 22px; flex: none; }
+      #hp-menu a, #hp-menu button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: auto; margin: 0; padding: 8px 2px;
+        font-family: inherit; font-size: 11px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; color: #bfa996; background: none; border: 0; border-radius: 14px; box-shadow: none; cursor: pointer; }
+      #hp-menu .aktif { color: #1c1410; background: #d9944a; }
+      #hp-menu .keluar { color: #f87171; }
+      .hp-bilah { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3000; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: #231a15; border-top: 1px solid #4a382d; }
+      .hp-latar { position: fixed; inset: 0; z-index: 2800; background: rgba(0,0,0,.6); }
+      .hp-lembar { position: fixed; left: 0; right: 0; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 2900; max-height: 70vh; overflow-y: auto;
+        padding: 18px 14px 14px; background: #2a1f19; border-top: 1px solid #4a382d; border-radius: 22px 22px 0 0; }
+      .hp-lembar p { margin: 0 4px 12px; font-size: 14px; font-weight: 800; color: #fbf3ea; }
+      .hp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      #hp-menu .hp-grid a { min-height: 76px; background: #1c1410; }
+      #hp-menu .hp-grid a.aktif { background: #d9944a; }
+      .nt { right: 12px !important; bottom: calc(82px + env(safe-area-inset-bottom)) !important; gap: 6px !important; }
+      .nt > button { padding: 9px 13px !important; font-size: 12px !important; }
+      .nt .jam:not(.galat) { display: none; }
+    }
+    @media print { #hp-menu { display: none !important; } }
+  `;
+  document.head.appendChild(gaya);
+}
+
 (function () {
+  // Hanya untuk halaman kasir. Halaman pelanggan (menu, pilih meja, status) tidak boleh diubah.
+  const halamanKasir = ["kasir", "pos", "order", "kelola", "stok", "menu_habis", "pelanggan", "qr", "laporan", "sesi_kasir", "profil"];
+  const namaHalaman = location.pathname.split("/").pop().toLowerCase().replace(/\.php$/, "");
+  if (!halamanKasir.includes(namaHalaman)) return;
   const sisi = document.querySelector(".sidebar, aside.sisi, aside");
   if (!sisi) return;
 
@@ -139,4 +203,5 @@ function temaKopi() {
   `;
   document.head.appendChild(gaya);
   temaKopi();
+  menuHP(daftar, halaman, svg);
 })();

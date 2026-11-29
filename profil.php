@@ -202,6 +202,6 @@ $sukses = $galat ? "" : (["ok" => "Profil tersimpan.", "foto" => "Profil tersimp
       </div>
     </form>
   </main>
- <script src="tampilan.js?v=5"></script>
+ <script src="tampilan.js?v=<?= filemtime(__DIR__ . '/tampilan.js') ?>"></script>
 </body>
 </html>

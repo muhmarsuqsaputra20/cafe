@@ -356,6 +356,6 @@ $sukses = $galat ? 0 : (int) ($_GET["sukses"] ?? 0);
     pakaiMode(modeAwal);
     gambar();
   </script>
-  <script src="tampilan.js?v=5"></script>
+ <script src="tampilan.js?v=<?= filemtime(__DIR__ . '/tampilan.js') ?>"></script>
 </body>
 </html>
