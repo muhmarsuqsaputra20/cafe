@@ -80,7 +80,7 @@ $pesan_selesai = ['Take Away' => 'Pesanan Anda sudah siap. Silakan ambil di kasi
     <?php endif; ?>
 
     <div class="info-meja">
-      Nomor Pesanan: <strong>#<?= $id ?></strong> · <strong><?= $meja > 0 ? "Meja $meja" : e($tipe === 'Take Away' ? 'Dibungkus' : $tipe) ?></strong><br>
+      Nomor Pesanan: <strong>#<?= $id ?></strong> · <strong><?= e(['Dine In' => 'Makan di Sini', 'Take Away' => 'Dibungkus'][$tipe] ?? $tipe) ?></strong><br>
       Pembayaran: <strong><?= e($pesanan['pembayaran'] ?? 'Tunai') ?></strong>
     </div>
 
@@ -101,7 +101,7 @@ $pesan_selesai = ['Take Away' => 'Pesanan Anda sudah siap. Silakan ambil di kasi
     </div>
 
     <?php if ($pesanan['status'] === 'selesai') : ?>
-      <a href="<?= $meja > 0 ? "menu.php?meja=$meja" : 'pilih_meja.php' ?>" class="btn-kembali">Pesan Lagi</a>
+      <a href="pilih_meja.php" class="btn-kembali">Pesan Lagi</a>
     <?php else : ?>
       <p style="font-size: 12px; color: #9c8676; margin-top: 16px;">Halaman ini akan memperbarui otomatis setiap 5 detik.</p>
     <?php endif; ?>

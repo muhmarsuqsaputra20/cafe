@@ -16,15 +16,12 @@ if (!is_array($data) || empty($data['keranjang']) || !is_array($data['keranjang'
     gagal('Data tidak valid atau keranjang kosong.');
 }
 
-$meja = max(0, (int) ($data['meja'] ?? 0));
+$meja = 0; // cafe ini tidak memakai nomor meja
 
 $tipe_order = $data['tipe_order'] ?? 'Dine In';
 if (!in_array($tipe_order, ['Dine In', 'Take Away', 'Delivery'], true)) {
     gagal('Tipe pesanan tidak valid.');
 }
-// Meja hanya wajib untuk makan di tempat
-if ($tipe_order === 'Dine In' && $meja < 1) gagal('Nomor meja tidak valid.');
-if ($tipe_order === 'Delivery') $meja = 0;
 
 $pembayaran = ($data['pembayaran'] ?? '') === 'QRIS' ? 'QRIS' : 'Tunai';
 

@@ -19,7 +19,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         exit("Sesi tidak valid. Muat ulang halaman.");
     }
     $keranjang = json_decode((string) ($_POST["keranjang"] ?? ""), true);
-    $meja = (int) ($_POST["meja"] ?? 0);
+    $meja = 0; // tanpa nomor meja
     $tipe = ($_POST["tipe_order"] ?? "") === "Dine In" ? "Dine In" : "Take Away";
     $pembayaran = ($_POST["pembayaran"] ?? "") === "QRIS" ? "QRIS" : "Tunai";
     $nama = mb_substr(trim((string) ($_POST["nama"] ?? "")), 0, 50);
@@ -45,8 +45,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if ($ket !== "") $catatan[] = $menu[$id]["nama"] . ": " . $ket;
     }
     if (!$galat && !$items) $galat = "Keranjang masih kosong.";
-    if (!$galat && ($meja < 0 || $meja > 10)) $galat = "Nomor meja tidak valid.";
-    if (!$galat && $tipe === "Dine In" && $meja === 0) $galat = "Pilih nomor meja untuk makan di tempat.";
 
     if (!$galat) {
         $pajak = (int) round($subtotal * 0.1);
@@ -156,7 +154,7 @@ $sukses = $galat ? 0 : (int) ($_GET["sukses"] ?? 0);
     <a href="kasir.php">🏠 Pesanan Masuk</a>
     <a class="aktif" href="pos.php">🛒 Order Kasir</a>
     <a href="kelola.php">📋 Kelola Menu</a>
-    <a href="qr.php">📱 QR Meja</a>
+    <a href="qr.php">📱 QR Pesan</a>
     <a href="laporan.php">📊 Laporan</a>
     <a href="sesi_kasir.php">💼 Sesi Kasir</a>
     <a href="stok.php">📦 Manajemen Stok</a>
@@ -209,17 +207,11 @@ $sukses = $galat ? 0 : (int) ($_GET["sukses"] ?? 0);
       <input type="hidden" name="csrf" value="<?= e($_SESSION["csrf"]) ?>">
       <input type="hidden" name="keranjang" id="data">
       <label>Atas nama<input type="text" name="nama" maxlength="50" placeholder="Nama pelanggan"></label>
-      <div class="dua">
-        <label>Meja
-          <select name="meja" id="meja">
-            <option value="0">Tanpa meja</option>
-            <?php for ($i = 1; $i <= 10; $i++) : ?><option value="<?= $i ?>">Meja <?= $i ?></option><?php endfor; ?>
-          </select>
-        </label>
+      <div>
         <label>Tipe
           <select name="tipe_order" id="tipe">
-            <option value="Take Away">Take Away</option>
-            <option value="Dine In">Dine In</option>
+            <option value="Take Away">Dibungkus</option>
+            <option value="Dine In">Makan di Sini</option>
           </select>
         </label>
       </div>
@@ -337,7 +329,6 @@ $sukses = $galat ? 0 : (int) ($_GET["sukses"] ?? 0);
     $('kategori').addEventListener('change', saring);
     $('uang').addEventListener('input', kembalian);
     $('bayar').addEventListener('change', kembalian);
-    $('meja').addEventListener('change', () => ($('tipe').value = $('meja').value === '0' ? 'Take Away' : 'Dine In'));
     $('kosongkan').addEventListener('click', () => {
       if (keranjang.size && confirm('Kosongkan keranjang?')) { keranjang.clear(); gambar(); }
     });
@@ -345,7 +336,6 @@ $sukses = $galat ? 0 : (int) ($_GET["sukses"] ?? 0);
     // Enter pada isian tidak boleh langsung menyimpan pesanan
     $('form').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
     $('form').addEventListener('submit', (e) => {
-      if ($('tipe').value === 'Dine In' && $('meja').value === '0') { e.preventDefault(); alert('Pilih nomor meja.'); return; }
       if (!confirm('Simpan pesanan dengan total ' + rupiah(total) + '?')) { e.preventDefault(); return; }
       $('data').value = JSON.stringify(Array.from(keranjang, ([id, i]) => ({ id: Number(id), jumlah: i.jumlah, catatan: i.catatan })));
       $('simpan').disabled = true;
@@ -356,6 +346,6 @@ $sukses = $galat ? 0 : (int) ($_GET["sukses"] ?? 0);
     pakaiMode(modeAwal);
     gambar();
   </script>
- <script src="tampilan.js?v=<?= filemtime(__DIR__ . '/tampilan.js') ?>"></script>
+  <script src="tampilan.js?v=3"></script>
 </body>
 </html>

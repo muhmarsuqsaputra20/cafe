@@ -1,15 +1,5 @@
-self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open('kasir-store').then((cache) => cache.addAll([
-      '/login.php',
-      '/icon-192.png',
-      '/icon-512.png'
-    ])),
-  );
-});
-
-self.addEventListener('fetch', (e) => {
-  e.respondWith(
-    caches.match(e.request).then((response) => response || fetch(e.request)),
-  );
-});
+// Service worker aplikasi kasir. Sengaja tidak menyimpan halaman apa pun,
+// supaya pesanan yang tampil selalu data terbaru dari server.
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', () => {});

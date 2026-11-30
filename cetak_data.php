@@ -24,6 +24,6 @@ mysqli_stmt_execute($ambil);
 $detail = mysqli_fetch_all(mysqli_stmt_get_result($ambil), MYSQLI_ASSOC);
 
 $tipe = $p["tipe_order"] ?? "Dine In";
-$meja = (int) $p["meja"];
-$tempat = $meja > 0 ? "Meja $meja" . ($tipe !== "Dine In" ? " - $tipe" : "") : ($tipe === "Take Away" ? "Dibungkus" : $tipe);
+$meja = 0;
+$tempat = ["Dine In" => "Makan di Sini", "Take Away" => "Dibungkus"][$tipe] ?? $tipe;
 $waktu = date("d/m/Y H:i", strtotime($p["dibuat"]));

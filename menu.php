@@ -3,20 +3,17 @@ require "koneksi.php";
 require "fungsi.php";
 require "pengaturan.php";
 
-$meja = isset($_GET['meja']) ? (int) $_GET['meja'] : 0;
-// Dibungkus dan Delivery tidak memakai nomor meja
-$pilihan_tanpa_meja = ['bungkus' => 'Take Away', 'antar' => 'Delivery'];
+// Tidak ada nomor meja: satu QR untuk semua pelanggan
+$pilihan = ['sini' => 'Dine In', 'bungkus' => 'Take Away', 'antar' => 'Delivery'];
 $kode = is_string($_GET['tipe'] ?? null) ? $_GET['tipe'] : '';
-if ($meja >= 1) {
-    $tipe_awal = 'Dine In';
-} elseif (isset($pilihan_tanpa_meja[$kode])) {
-    $meja = 0;
-    $tipe_awal = $pilihan_tanpa_meja[$kode];
-} else {
+if (isset($_GET['meja'])) $kode = 'sini'; // tautan lama yang masih memakai nomor meja
+if (!isset($pilihan[$kode])) {
     header("Location: pilih_meja.php");
     exit;
 }
-$label = $meja ? "Meja $meja" : ($tipe_awal === 'Delivery' ? 'Delivery' : 'Dibungkus');
+$meja = 0;
+$tipe_awal = $pilihan[$kode];
+$label = ['Dine In' => 'Makan di Sini', 'Take Away' => 'Dibungkus', 'Delivery' => 'Delivery'][$tipe_awal];
 
 $menu = mysqli_query($koneksi, "SELECT * FROM menu ORDER BY kategori, id");
 $kategori = [];
@@ -127,7 +124,7 @@ while ($m = mysqli_fetch_assoc($menu)) {
       <div class="banner">
         <div>
           <h2>Selamat datang! 👋</h2>
-          <p>Pilih menu favoritmu, <?= $meja ? "kami antar ke meja $meja" : ($tipe_awal === 'Delivery' ? 'kami antar ke alamatmu' : 'kami bungkus untuk dibawa pulang') ?>.</p>
+          <p>Pilih menu favoritmu, <?= $tipe_awal === 'Delivery' ? 'kami antar ke alamatmu' : ($tipe_awal === 'Take Away' ? 'kami bungkus untuk dibawa pulang' : 'kami panggil namamu saat siap') ?>.</p>
         </div>
         <div style="font-size: 40px;">🥤</div>
       </div>
@@ -197,10 +194,9 @@ while ($m = mysqli_fetch_assoc($menu)) {
       <div class="total-box" id="total-box" style="display:none;">
         <div style="margin-bottom:14px;">
           <label style="font-size:12px; font-weight:700; color:#9c8676; text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:6px;">Tipe Pesanan</label>
-          <div class="pilihan <?= $meja ? 'tiga' : 'dua' ?>" data-target="tipe-order">
+          <div class="pilihan tiga" data-target="tipe-order">
             <?php
             $daftar_tipe = ['Dine In' => ['🍽️', 'Makan di Sini'], 'Take Away' => ['🛍️', 'Dibungkus'], 'Delivery' => ['🛵', 'Delivery']];
-            if (!$meja) unset($daftar_tipe['Dine In']);
             foreach ($daftar_tipe as $nilai => [$ikon, $teks]) : ?>
               <button type="button" data-nilai="<?= $nilai ?>" class="<?= $nilai === $tipe_awal ? 'dipilih' : '' ?>"><span><?= $ikon ?></span><?= $teks ?></button>
             <?php endforeach; ?>

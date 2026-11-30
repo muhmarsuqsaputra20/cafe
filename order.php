@@ -112,7 +112,7 @@ $nilai = array_sum(array_column($tampil, "total"));
       <?php endforeach; ?>
     </div>
     <a href="kelola.php">📋 Kelola Menu</a>
-    <a href="qr.php">📱 QR Meja</a>
+    <a href="qr.php">📱 QR Pesan</a>
     <a href="laporan.php">📊 Laporan</a>
     <a href="sesi_kasir.php">💼 Sesi Kasir</a>
     <a href="stok.php">📦 Manajemen Stok</a>
@@ -138,7 +138,7 @@ $nilai = array_sum(array_column($tampil, "total"));
 
     <div class="kartu">
       <div class="kepala">
-        <input type="search" id="cari" placeholder="🔍 Cari nomor, nama, atau meja" aria-label="Cari order">
+        <input type="search" id="cari" placeholder="🔍 Cari nomor atau nama" aria-label="Cari order">
         <span class="ringkas"><?= count($tampil) ?> order · <?= rupiah($nilai) ?><?= $filter === "belum" ? " · semua tanggal" : "" ?></span>
       </div>
       <?php if (!$tampil) : ?>
@@ -150,7 +150,7 @@ $nilai = array_sum(array_column($tampil, "total"));
             <tbody>
               <?php foreach ($tampil as $o) :
                   $status = in_array($o["status"], ["baru", "diproses"], true) ? $o["status"] : "selesai";
-                  $meja = (int) $o["meja"] > 0 ? "Meja " . (int) $o["meja"] : "Tanpa meja";
+                  $meja = ["Dine In" => "Makan di Sini", "Take Away" => "Dibungkus"][$o["tipe_order"] ?? "Dine In"] ?? ($o["tipe_order"] ?? "");
               ?>
                 <tr data-cari="<?= e(mb_strtolower("#" . $o["id"] . " " . ($o["nama"] ?? "") . " " . $meja)) ?>">
                   <td><strong>#<?= (int) $o["id"] ?></strong><small><?= date("d/m H:i", strtotime($o["dibuat"])) ?></small></td>
@@ -202,6 +202,5 @@ $nilai = array_sum(array_column($tampil, "total"));
       document.querySelectorAll('tbody tr').forEach((b) => (b.hidden = !b.dataset.cari.includes(kata)));
     });
   </script>
- <script src="tampilan.js?v=<?= filemtime(__DIR__ . '/tampilan.js') ?>"></script>
 </body>
 </html>

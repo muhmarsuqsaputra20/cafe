@@ -6,7 +6,7 @@ require "cek_login.php";
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QR Meja</title>
+  <title>QR Pesan</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -52,19 +52,19 @@ require "cek_login.php";
 
   <main>
     <div class="atas">
-      <h1>QR Meja</h1>
+      <h1>QR Pesan</h1>
       <div class="alat">
         <button type="button" class="cetak" onclick="window.print()">🖨 Cetak</button>
       </div>
     </div>
-    <p class="ket">Satu QR untuk semua meja. Cetak, lalu tempel di setiap meja.</p>
+    <p class="ket">Satu QR untuk semua pelanggan. Cetak, lalu tempel di meja atau di kasir.</p>
 
     <div class="grid">
       <div class="kartu" data-alamat="pilih_meja.php">
         <h2>☕ Menu Cafe</h2>
-        <h3>Pesan dari Meja</h3>
+        <h3>Pesan di Sini</h3>
         <div class="kode"></div>
-        <p><strong>Scan QR ini</strong><br>pilih nomor meja, lalu pesan</p>
+        <p><strong>Scan QR ini</strong><br>pilih menu, lalu pesan</p>
         <a target="_blank">Coba buka halaman</a>
       </div>
     </div>
@@ -84,6 +84,6 @@ require "cek_login.php";
       }
     });
   </script>
- <script src="tampilan.js?v=<?= filemtime(__DIR__ . '/tampilan.js') ?>"></script>
+  <script src="tampilan.js"></script>
 </body>
 </html>

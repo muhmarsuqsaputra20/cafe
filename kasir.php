@@ -116,7 +116,7 @@ $detail = mysqli_prepare($koneksi,
     <a href="pos.php">🛒 Order Kasir</a>
     <a href="kelola.php">📋 Kelola Menu</a>
     <a href="order.php">🧾 Order</a>
-    <a href="qr.php">📱 QR Meja</a>
+    <a href="qr.php">📱 QR Pesan</a>
     <a href="laporan.php">📊 Laporan</a>
     <a href="sesi_kasir.php">💼 Sesi Kasir</a>
     <a href="stok.php">📦 Manajemen Stok</a>
@@ -148,7 +148,7 @@ $detail = mysqli_prepare($koneksi,
       <?php foreach ($pesanan as $p) : ?>
         <article class="kotak <?= $p["status"] === "baru" ? "baru" : "diproses" ?>">
           <div class="judul">
-            <h3><?= (int) $p["meja"] > 0 ? "Meja " . (int) $p["meja"] : "Tanpa Meja" ?></h3>
+            <h3><?= e(["Dine In" => "Makan di Sini", "Take Away" => "Dibungkus"][$p["tipe_order"] ?? "Dine In"] ?? ($p["tipe_order"] ?? "")) ?></h3>
             <em><?= e($p["status"]) ?></em>
           </div>
           <p class="kecil">#<?= (int) $p["id"] ?> · <?= date("H:i", strtotime($p["dibuat"])) ?><?= $p["nama"] !== "" ? " · " . e($p["nama"]) : "" ?></p>

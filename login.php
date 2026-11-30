@@ -61,16 +61,15 @@ input:focus{border-color:#e8ac6a;box-shadow:0 0 0 4px rgba(232,172,106,.2)}
 <meta name="theme-color" content="#1c1410">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-
 <script>
-// 1. BUAT MANIFEST
+// Manifest aplikasi dibuat lewat skrip karena sistem keamanan InfinityFree memblokir file manifest.json
 (() => {
   const dasar = new URL('./', location.href).href;
   const manifest = {
-    id: dasar + 'login.php',
+    id: dasar + 'kasir.php',
     name: 'Kasir Cafe',
     short_name: 'Kasir Cafe',
-    start_url: dasar + 'login.php',
+    start_url: dasar + 'kasir.php',
     scope: dasar,
     display: 'standalone',
     background_color: '#1c1410',
@@ -82,15 +81,6 @@ input:focus{border-color:#e8ac6a;box-shadow:0 0 0 4px rgba(232,172,106,.2)}
   link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
   document.head.appendChild(link);
 })();
-
-// 2. DAFTARKAN SERVICE WORKER (Dipindah ke atas agar langsung dieksekusi)
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js')
-      .then(reg => console.log('SW berhasil didaftarkan:', reg.scope))
-      .catch(err => console.log('SW gagal didaftarkan:', err));
-  });
-}
 </script>
 </head>
 <body>
@@ -135,7 +125,7 @@ window.addEventListener("pageshow", function () {
 </script>
 <button type="button" id="pasang" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10;padding:13px 22px;font:700 14px 'Plus Jakarta Sans',sans-serif;white-space:nowrap;color:#1c1410;background:#fbf3ea;border:0;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer">📲 Pasang Aplikasi Kasir</button>
 <script>
-// Tombol instal (hanya muncul jika syarat PWA terpenuhi)
+// Tombol hanya muncul jika browser menyatakan aplikasi bisa dipasang
 (() => {
   const tombol = document.getElementById('pasang');
   let ajakan = null;
